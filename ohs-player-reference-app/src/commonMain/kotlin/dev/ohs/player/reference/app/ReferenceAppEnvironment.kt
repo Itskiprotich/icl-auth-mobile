@@ -18,15 +18,18 @@ package dev.ohs.player.reference.app
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-/** NPHIIS auth/provider API (login, /provider/me, reset-password, notifications). */
-internal const val REFERENCE_AUTH_BASE_URL = "https://auth.nphiis.health.go.ke"
+/**
+ * NPHIIS provider API used by icl-auth (login, /provider/me, reset-password, notifications). Set
+ * `nphiis.authBaseUrl` in local.properties to override; defaults to live NPHIIS.
+ */
+internal const val REFERENCE_AUTH_BASE_URL = NphiisConfig.AUTH_BASE_URL
 
 /**
- * FHIR server that FhirEngine syncs with on Android, iOS and desktop. Must end with "/".
- *
- * TODO: replace with the NPHIIS FHIR base URL; this still points at the IntelliSOFT test server.
+ * FHIR server that FhirEngine syncs with on Android, iOS and desktop (ends with "/"). Set
+ * `nphiis.baseUrl` in local.properties to override, e.g. the IntelliSOFT dev server
+ * `https://dsrfhir.intellisoftkenya.com/v2/fhir/`; defaults to live NPHIIS.
  */
-internal const val REFERENCE_FHIR_BASE_URL = "https://dsrkeycloak.intellisoftkenya.com/auth/fhir/"
+internal const val REFERENCE_FHIR_BASE_URL = NphiisConfig.FHIR_BASE_URL
 
 @OptIn(ExperimentalUuidApi::class)
 fun generateId(): String = Uuid.random().toString()
