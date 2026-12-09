@@ -57,6 +57,7 @@ kotlin {
     androidMain.dependencies {
       implementation(libs.compose.uiToolingPreview)
       implementation(libs.androidx.activity.compose)
+      implementation(libs.androidx.work.runtime.ktx)
     }
     commonMain.dependencies {
       implementation(project(":icl-auth"))
@@ -79,8 +80,8 @@ kotlin {
       implementation(libs.koin.core)
       implementation(libs.koin.compose)
       implementation(libs.koin.composeViewmodel)
-      implementation(libs.ohs.fhir.model)
-      implementation(libs.ohs.fhir.path)
+      implementation(libs.ohs.fhir.model.r4)
+      implementation(libs.ohs.fhir.path.r4)
       implementation(libs.ohs.fhir.data.capture)
       implementation(libs.ohs.fhir.engine)
     }

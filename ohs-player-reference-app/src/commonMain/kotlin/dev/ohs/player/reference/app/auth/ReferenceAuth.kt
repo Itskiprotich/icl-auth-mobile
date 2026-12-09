@@ -15,15 +15,16 @@
  */
 package dev.ohs.player.reference.app.auth
 
+import dev.ohs.player.reference.app.REFERENCE_AUTH_BASE_URL
 import icl.ohs.libs.auth.IclAuth
 import icl.ohs.libs.auth.models.AuthSessionStore
 import icl.ohs.libs.auth.models.IclAuthConfig
 import icl.ohs.libs.auth.models.InMemoryAuthSessionStore
 
-private const val AUTH_BASE_URL = "https://auth.nphiis.health.go.ke"
-
 fun initializeReferenceAuth(sessionStore: AuthSessionStore = InMemoryAuthSessionStore) {
-  IclAuth.initialize(IclAuthConfig(baseAuthUrl = AUTH_BASE_URL, sessionStore = sessionStore))
+  IclAuth.initialize(
+    IclAuthConfig(baseAuthUrl = REFERENCE_AUTH_BASE_URL, sessionStore = sessionStore)
+  )
 }
 
 fun initializeReferenceAuthIfNeeded(sessionStore: AuthSessionStore = InMemoryAuthSessionStore) {

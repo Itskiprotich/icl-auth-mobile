@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -36,9 +37,11 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.savedstate.read
+import co.touchlab.kermit.Logger
 import dev.ohs.player.library.registry.LocalViewRegistry
 import dev.ohs.player.reference.app.auth.initializeReferenceAuthIfNeeded
 import dev.ohs.player.reference.app.components.ReferenceBottomBar
+import dev.ohs.player.reference.app.data.sync.SyncManager
 import dev.ohs.player.reference.app.feature.home.HomeScreen
 import dev.ohs.player.reference.app.feature.home.HomeShellViewModel
 import dev.ohs.player.reference.app.feature.home.ProfileScreen
@@ -54,6 +57,7 @@ import icl.ohs.libs.auth.IclAuth
 import icl.ohs.libs.auth.models.SetNewPasswordScreenConfig
 import icl.ohs.libs.auth.screens.NotificationScreen
 import icl.ohs.libs.auth.screens.SetNewPasswordScreen
+import org.koin.compose.koinInject
 
 private const val HOME_ROUTE = "home"
 private const val PROFILE_ROUTE = "profile"
@@ -82,6 +86,15 @@ fun App() {
   CompositionLocalProvider(LocalViewRegistry provides registry) {
     OhsPlayerTheme {
       var isLoggedIn by rememberSaveable { mutableStateOf(IclAuth.hasValidAccessToken()) }
+      val syncManager: SyncManager = koinInject()
+
+      // Background FHIR sync only runs for a signed-in user: its requests carry their token.
+      LaunchedEffect(isLoggedIn) {
+        runCatching {
+            if (isLoggedIn) syncManager.startPeriodicSync() else syncManager.cancelPeriodicSync()
+          }
+          .onFailure { Logger.e(it) { "Unable to update periodic FHIR sync" } }
+      }
 
       if (isLoggedIn) {
         ReferenceAppNavigation(

@@ -23,11 +23,18 @@ import dev.ohs.player.reference.app.data.di.initKoin
 import dev.ohs.player.reference.app.data.repository.FhirRepository
 import dev.ohs.player.reference.app.data.repository.InMemoryFhirRepository
 import dev.ohs.player.reference.app.data.repository.SeededFhirRepository
+import dev.ohs.player.reference.app.data.sync.NoOpSyncManager
+import dev.ohs.player.reference.app.data.sync.SyncManager
 import org.koin.dsl.module
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
   initializeReferenceAuth(WebAuthSessionStore())
-  initKoin(module(override = true) { single<FhirRepository> { SeededFhirRepository(InMemoryFhirRepository()) } })
+  initKoin(
+    module(override = true) {
+      single<FhirRepository> { SeededFhirRepository(InMemoryFhirRepository()) }
+      single<SyncManager> { NoOpSyncManager }
+    }
+  )
   ComposeViewport { App() }
 }

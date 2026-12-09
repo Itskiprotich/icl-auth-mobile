@@ -16,21 +16,34 @@
 package dev.ohs.player.reference.app
 
 import android.app.Application
-import dev.ohs.fhir.datacapture.DataCapture
 import dev.ohs.fhir.engine.FhirEngine
 import dev.ohs.fhir.engine.FhirEngineConfiguration
 import dev.ohs.fhir.engine.FhirEngineProvider
 import dev.ohs.player.reference.app.auth.AndroidAuthSessionStore
 import dev.ohs.player.reference.app.auth.initializeReferenceAuth
 import dev.ohs.player.reference.app.data.di.initKoin
+import dev.ohs.player.reference.app.data.sync.SyncManager
+import dev.ohs.player.reference.app.data.sync.WorkManagerSyncManager
+import dev.ohs.player.reference.app.data.sync.referenceFhirServerConfiguration
 import org.koin.dsl.module
 
 class OhsPlayerApplication : Application() {
   override fun onCreate() {
     super.onCreate()
+    // Before anything else: the sync-timestamp DataStore reaches for this, and a headless
+    // WorkManager launch never goes through MainActivity.
+    AndroidAppContext.init(this)
+    // Restores the persisted session, so a background sync worker also has the user's token.
     initializeReferenceAuth(AndroidAuthSessionStore(this))
-    FhirEngineProvider.init(FhirEngineConfiguration(), applicationContext)
-    initKoin(module { single<FhirEngine> { FhirEngineProvider.getInstance(applicationContext) } })
-    DataCapture.initialize(applicationContext)
+    FhirEngineProvider.init(
+      FhirEngineConfiguration(serverConfiguration = referenceFhirServerConfiguration()),
+      applicationContext,
+    )
+    initKoin(
+      module {
+        single<FhirEngine> { FhirEngineProvider.getInstance(applicationContext) }
+        single<SyncManager> { WorkManagerSyncManager(applicationContext) }
+      }
+    )
   }
 }

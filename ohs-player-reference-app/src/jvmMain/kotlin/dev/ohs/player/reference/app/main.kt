@@ -24,12 +24,25 @@ import dev.ohs.player.reference.app.auth.FileAuthSessionStore
 import dev.ohs.player.reference.app.auth.defaultReferenceStorageDirectory
 import dev.ohs.player.reference.app.auth.initializeReferenceAuth
 import dev.ohs.player.reference.app.data.di.initKoin
+import dev.ohs.player.reference.app.data.sync.ForegroundSyncManager
+import dev.ohs.player.reference.app.data.sync.SyncManager
+import dev.ohs.player.reference.app.data.sync.referenceFhirServerConfiguration
 import org.koin.dsl.module
 
 fun main() = application {
   val storageDirectory = defaultReferenceStorageDirectory()
   initializeReferenceAuth(FileAuthSessionStore(storageDirectory))
-  FhirEngineProvider.init(FhirEngineConfiguration(storageDirectory = storageDirectory.absolutePath))
-  initKoin(module { single<FhirEngine> { FhirEngineProvider.getInstance() } })
+  FhirEngineProvider.init(
+    FhirEngineConfiguration(
+      storageDirectory = storageDirectory.absolutePath,
+      serverConfiguration = referenceFhirServerConfiguration(),
+    )
+  )
+  initKoin(
+    module {
+      single<FhirEngine> { FhirEngineProvider.getInstance() }
+      single<SyncManager> { ForegroundSyncManager() }
+    }
+  )
   Window(onCloseRequest = ::exitApplication, title = "OHS Player Reference App") { App() }
 }

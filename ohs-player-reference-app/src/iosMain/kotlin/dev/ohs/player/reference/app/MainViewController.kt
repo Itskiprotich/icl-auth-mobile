@@ -22,11 +22,31 @@ import dev.ohs.fhir.engine.FhirEngineProvider
 import dev.ohs.player.reference.app.auth.AppleAuthSessionStore
 import dev.ohs.player.reference.app.auth.initializeReferenceAuth
 import dev.ohs.player.reference.app.data.di.initKoin
+import dev.ohs.player.reference.app.data.sync.IosSyncManager
+import dev.ohs.player.reference.app.data.sync.SyncManager
+import dev.ohs.player.reference.app.data.sync.referenceFhirServerConfiguration
 import org.koin.dsl.module
+
+/**
+ * Created once per process: its constructor registers the BGTaskScheduler handler, which iOS only
+ * allows once and only during app launch — see IosBgSyncScheduler.
+ */
+private val iosSyncManager: IosSyncManager by lazy { IosSyncManager() }
 
 fun MainViewController() = run {
   initializeReferenceAuth(AppleAuthSessionStore())
-  FhirEngineProvider.init(FhirEngineConfiguration())
-  initKoin(module { single<FhirEngine> { FhirEngineProvider.getInstance() } })
+  if (FhirEngineProvider.isNotInitialized()) {
+    FhirEngineProvider.init(
+      FhirEngineConfiguration(serverConfiguration = referenceFhirServerConfiguration())
+    )
+  }
+  // Touched eagerly (not inside the lazy Koin lambda) so BGTaskScheduler registration happens now.
+  val syncManager = iosSyncManager
+  initKoin(
+    module {
+      single<FhirEngine> { FhirEngineProvider.getInstance() }
+      single<SyncManager> { syncManager }
+    }
+  )
   ComposeUIViewController { App() }
 }
