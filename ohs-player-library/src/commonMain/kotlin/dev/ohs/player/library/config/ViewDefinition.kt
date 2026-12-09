@@ -22,6 +22,7 @@
 package dev.ohs.player.library.config
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import dev.ohs.fhir.fhirpath.types.FhirPathDecimal
 import dev.ohs.fhir.model.r4.FhirDate
 import dev.ohs.fhir.model.r4.FhirDateTime
 import kotlinx.serialization.Serializable
@@ -79,7 +80,8 @@ data class ViewDefinition(
           ?: valueInteger64
           ?: valuePositiveInt
           ?: valueUnsignedInt
-          ?: valueDecimal
+          // The FHIRPath engine compares decimals as FhirPathDecimal, not BigDecimal.
+          ?: valueDecimal?.let(FhirPathDecimal::fromBigDecimal)
           ?: valueString
           ?: valueCode
           ?: valueDate

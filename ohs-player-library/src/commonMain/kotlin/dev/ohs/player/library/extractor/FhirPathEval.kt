@@ -20,6 +20,7 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import dev.ohs.fhir.fhirpath.FhirPathEngine
 import dev.ohs.fhir.fhirpath.types.FhirPathDate
 import dev.ohs.fhir.fhirpath.types.FhirPathDateTime
+import dev.ohs.fhir.fhirpath.types.FhirPathDecimal
 import dev.ohs.fhir.fhirpath.types.FhirPathTime
 import dev.ohs.fhir.model.r4.FhirDate
 import dev.ohs.fhir.model.r4.FhirDateTime
@@ -52,7 +53,13 @@ class EvalResult(val raw: Any?) {
     get() = (raw as? Number)?.toLong()
 
   val decimal: BigDecimal?
-    get() = raw as? BigDecimal
+    get() =
+      when (raw) {
+        // fhir-path-r4 beta06+ returns decimals as FhirPathDecimal.
+        is FhirPathDecimal -> raw.asBigDecimal()
+        is BigDecimal -> raw
+        else -> null
+      }
 
   val date: FhirDate?
     get() =
