@@ -23,13 +23,14 @@ import org.koin.mp.KoinPlatform
  * Starts the single global Koin instance for the app. [platformModule] supplies the
  * platform-specific [dev.ohs.fhir.FhirEngine] binding that [fhirEngineRepositoryModule] depends
  * on. Platforms without FhirEngine (e.g. web) that supply a
- * [dev.ohs.player.reference.app.data.repository.FhirRepository] directly in [platformModule] must
- * pass `override = true` on that module so it takes precedence over [fhirEngineRepositoryModule].
+ * [dev.ohs.player.reference.app.data.repository.FhirRepository] directly in [platformModule] take
+ * precedence over [fhirEngineRepositoryModule], because [platformModule] is loaded last.
  */
 fun initKoin(platformModule: Module) {
   if (KoinPlatform.getKoinOrNull() != null) return
 
   startKoin {
-    modules(platformModule, fhirEngineRepositoryModule, repositoryModule, viewModelModule)
+    // platformModule goes last so its bindings win (Koin overrides by default).
+    modules(fhirEngineRepositoryModule, repositoryModule, viewModelModule, platformModule)
   }
 }

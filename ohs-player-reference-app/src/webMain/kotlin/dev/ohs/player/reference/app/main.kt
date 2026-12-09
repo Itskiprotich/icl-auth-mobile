@@ -31,7 +31,7 @@ import org.koin.dsl.module
 fun main() {
   initializeReferenceAuth(WebAuthSessionStore())
   initKoin(
-    module(override = true) {
+    module {
       single<FhirRepository> { SeededFhirRepository(InMemoryFhirRepository()) }
       single<SyncManager> { NoOpSyncManager }
     }
